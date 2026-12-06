@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+
+    <types>
+        <members>Product__c</members>
+        <members>Warehouse__c</members>
+        <members>Inventory__c</members>
+        <members>Order__c</members>
+        <members>Order_Item__c</members>
+        <members>Payment__c</members>
+        <members>Shipment__c</members>
+        <name>CustomObject</name>
+    </types>
+
+    <types>
+        <members>InventoryTriggerHandler</members>
+        <members>InventoryService</members>
+        <members>InventoryTriggerTest</members>
+        <members>OrderItemTriggerHandler</members>
+        <members>OrderItemService</members>
+        <members>OrderItemTriggerTest</members>
+        <members>OrderTriggerHandler</members>
+        <members>OrderInventoryService</members>
+        <members>OrderStockDeductionService</members>
+        <members>OrderStockReleaseService</members>
+        <members>OrderTriggerTest</members>
+        <members>OrderFulfillmentTest</members>
+        <name>ApexClass</name>
+    </types>
+
+    <types>
+        <members>InventoryTrigger</members>
+        <members>OrderItemTrigger</members>
+        <members>OrderTrigger</members>
+        <members>ShipmentTrigger</members>
+        <name>ApexTrigger</name>
+    </types>
+
+    <types>
+        <members>CommerceFlow_CRM</members>
+        <name>CustomApplication</name>
+    </types>
+
+    <types>
+        <members>Product__c</members>
+        <members>Warehouse__c</members>
+        <members>Inventory__c</members>
+        <members>Order__c</members>
+        <members>Order_Item__c</members>
+        <members>Payment__c</members>
+        <members>Shipment__c</members>
+        <name>CustomTab</name>
+    </types>
+
+    <types>
+        <members>CommerceFlow Base User</members>
+        <name>Profile</name>
+    </types>
+    <version>66.0</version>
+
+</Package>

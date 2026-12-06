@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SharingRules xmlns="http://soap.sforce.com/2006/04/metadata">
+    <sharingOwnerRules>
+        <fullName>Share_Orders_With_Finance</fullName>
+        <accessLevel>Read</accessLevel>
+        <label>Share Orders With Finance</label>
+        <sharedTo>
+            <group>CommerceFlow_Finance_Team</group>
+        </sharedTo>
+        <sharedFrom>
+            <role>Sales_Executive</role>
+        </sharedFrom>
+    </sharingOwnerRules>
+    <sharingOwnerRules>
+        <fullName>Share_Orders_With_Warehouse</fullName>
+        <accessLevel>Read</accessLevel>
+        <label>Share Orders With Warehouse</label>
+        <sharedTo>
+            <group>CommerceFlow_Warehouse_Team</group>
+        </sharedTo>
+        <sharedFrom>
+            <role>Sales_Executive</role>
+        </sharedFrom>
+    </sharingOwnerRules>
+</SharingRules>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Require_Tracking_When_Shipped</fullName>
+    <active>true</active>
+    <errorConditionFormula>AND(
+    OR(
+        ISPICKVAL(Shipment_Status__c, &quot;Shipped&quot;),
+        ISPICKVAL(Shipment_Status__c, &quot;In Transit&quot;),
+        ISPICKVAL(Shipment_Status__c, &quot;Delivered&quot;)
+    ),
+    OR(
+        ISBLANK(Tracking_Number__c),
+        ISBLANK(Shipping_Date__c)
+    )
+)</errorConditionFormula>
+    <errorMessage>Tracking Number and Shipping Date are required for shipped orders.</errorMessage>
+</ValidationRule>

@@ -1,0 +1,448 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <customErrors>
+        <name>Duplicate_Shipment_Error</name>
+        <label>Duplicate Shipment Error</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <customErrorMessages>
+            <errorMessage>Only one shipment is currently allowed per order.</errorMessage>
+            <isFieldError>false</isFieldError>
+        </customErrorMessages>
+    </customErrors>
+    <customErrors>
+        <name>Invalid_Order_Error</name>
+        <label>Invalid Order Error</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <customErrorMessages>
+            <errorMessage>Shipments cannot be processed for Draft or Cancelled orders.</errorMessage>
+            <isFieldError>false</isFieldError>
+        </customErrorMessages>
+    </customErrors>
+    <customErrors>
+        <name>Invalid_Shipment_Transition_Error</name>
+        <label>Invalid Shipment Transition Error</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <customErrorMessages>
+            <errorMessage>Please follow the correct shipment status sequence.</errorMessage>
+            <isFieldError>false</isFieldError>
+        </customErrorMessages>
+    </customErrors>
+    <customErrors>
+        <name>Payment_Required_Error</name>
+        <label>Payment Required Error</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <customErrorMessages>
+            <errorMessage>Complete the order payment before shipping a prepaid order.</errorMessage>
+            <isFieldError>false</isFieldError>
+        </customErrorMessages>
+    </customErrors>
+    <decisions>
+        <name>Check_Shipment_Count</name>
+        <label>Check Shipment Count</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Validate_Shipment</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Single Shipment</defaultConnectorLabel>
+        <rules>
+            <name>Duplicate_Shipment</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Other_Shipment.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Duplicate_Shipment_Error</targetReference>
+            </connector>
+            <label>Duplicate Shipment</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Check_Shipment_Status</name>
+        <label>Check Shipment Status</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>No Order Update Required</defaultConnectorLabel>
+        <rules>
+            <name>Packed</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Shipment_Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Packed</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_Related_Order.Order_Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Confirmed</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Update_Order_to_Processing</targetReference>
+            </connector>
+            <label>Packed</label>
+        </rules>
+        <rules>
+            <name>Shipped</name>
+            <conditionLogic>(1 OR 2) AND 3</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Shipment_Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Shipped</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.Shipment_Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>In Transit</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_Related_Order.Order_Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Processing</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Update_Order_to_Shipped</targetReference>
+            </connector>
+            <label>Shipped</label>
+        </rules>
+        <rules>
+            <name>Delivered</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Shipment_Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Delivered</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_Related_Order.Order_Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Shipped</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Update_Order_to_Delivered</targetReference>
+            </connector>
+            <label>Delivered</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Validate_Shipment</name>
+        <label>Validate Shipment</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Check_Shipment_Status</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Valid Shipment</defaultConnectorLabel>
+        <rules>
+            <name>Invalid_Transition</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Is_Valid_Shipment_Transition</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Invalid_Shipment_Transition_Error</targetReference>
+            </connector>
+            <label>Invalid Transition</label>
+        </rules>
+        <rules>
+            <name>Invalid_Order</name>
+            <conditionLogic>or</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Related_Order.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_Related_Order.Order_Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Draft</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_Related_Order.Order_Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Cancelled</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Invalid_Order_Error</targetReference>
+            </connector>
+            <label>Invalid Order</label>
+        </rules>
+        <rules>
+            <name>Payment_Required</name>
+            <conditionLogic>(1 OR 2 OR 3) AND 4</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Shipment_Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Shipped</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.Shipment_Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>In Transit</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.Shipment_Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Delivered</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Is_Payment_Eligible</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Payment_Required_Error</targetReference>
+            </connector>
+            <label>Payment Required</label>
+        </rules>
+    </decisions>
+    <description>Validates shipment transitions and payment eligibility and automatically updates the related Order Status.</description>
+    <environments>Default</environments>
+    <formulas>
+        <name>Is_Payment_Eligible</name>
+        <dataType>Boolean</dataType>
+        <expression>OR(
+    ISPICKVAL(
+        {!Get_Related_Order.Payment_Type__c},
+        &quot;Cash on Delivery&quot;
+    ),
+    AND(
+        ISPICKVAL(
+            {!Get_Related_Order.Payment_Type__c},
+            &quot;Prepaid&quot;
+        ),
+        {!Get_Related_Order.Order_Total__c} &gt; 0,
+        {!Get_Related_Order.Total_Paid__c} &gt;=
+        {!Get_Related_Order.Order_Total__c}
+    )
+)</expression>
+    </formulas>
+    <formulas>
+        <name>Is_Valid_Shipment_Transition</name>
+        <dataType>Boolean</dataType>
+        <expression>IF(
+    ISNEW(),
+    ISPICKVAL({!$Record.Shipment_Status__c}, &quot;Pending&quot;),
+    OR(
+        NOT(ISCHANGED({!$Record.Shipment_Status__c})),
+
+        AND(
+            ISPICKVAL({!$Record__Prior.Shipment_Status__c}, &quot;Pending&quot;),
+            ISPICKVAL({!$Record.Shipment_Status__c}, &quot;Packed&quot;)
+        ),
+
+        AND(
+            ISPICKVAL({!$Record__Prior.Shipment_Status__c}, &quot;Packed&quot;),
+            ISPICKVAL({!$Record.Shipment_Status__c}, &quot;Shipped&quot;)
+        ),
+
+        AND(
+            ISPICKVAL({!$Record__Prior.Shipment_Status__c}, &quot;Shipped&quot;),
+            ISPICKVAL({!$Record.Shipment_Status__c}, &quot;In Transit&quot;)
+        ),
+
+        AND(
+            ISPICKVAL({!$Record__Prior.Shipment_Status__c}, &quot;Shipped&quot;),
+            ISPICKVAL({!$Record.Shipment_Status__c}, &quot;Delivered&quot;)
+        ),
+
+        AND(
+            ISPICKVAL({!$Record__Prior.Shipment_Status__c}, &quot;In Transit&quot;),
+            ISPICKVAL({!$Record.Shipment_Status__c}, &quot;Delivered&quot;)
+        ),
+
+        AND(
+            ISPICKVAL({!$Record__Prior.Shipment_Status__c}, &quot;Delivered&quot;),
+            ISPICKVAL({!$Record.Shipment_Status__c}, &quot;Returned&quot;)
+        )
+    )
+)</expression>
+    </formulas>
+    <interviewLabel>CommerceFlow Shipment Status Automation {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>CommerceFlow Shipment Status Automation</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <name>Get_Other_Shipment</name>
+        <label>Get Other Shipment</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Check_Shipment_Count</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Order__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Related_Order.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Id</field>
+            <operator>NotEqualTo</operator>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Shipment__c</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_Related_Order</name>
+        <label>Get Related Order</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Get_Other_Shipment</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.Order__c</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Order__c</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordUpdates>
+        <description>Automatically updates the related Order Status to Delivered.</description>
+        <name>Update_Order_to_Delivered</name>
+        <label>Update Order to Delivered</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Related_Order.Id</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>Order_Status__c</field>
+            <value>
+                <stringValue>Delivered</stringValue>
+            </value>
+        </inputAssignments>
+        <object>Order__c</object>
+    </recordUpdates>
+    <recordUpdates>
+        <name>Update_Order_to_Processing</name>
+        <label>Update Order to Processing</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Related_Order.Id</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>Order_Status__c</field>
+            <value>
+                <stringValue>Processing</stringValue>
+            </value>
+        </inputAssignments>
+        <object>Order__c</object>
+    </recordUpdates>
+    <recordUpdates>
+        <description>Automatically updates the related Order Status to Shipped.</description>
+        <name>Update_Order_to_Shipped</name>
+        <label>Update Order to Shipped</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Related_Order.Id</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>Order_Status__c</field>
+            <value>
+                <stringValue>Shipped</stringValue>
+            </value>
+        </inputAssignments>
+        <object>Order__c</object>
+    </recordUpdates>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Get_Related_Order</targetReference>
+        </connector>
+        <object>Shipment__c</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+</Flow>

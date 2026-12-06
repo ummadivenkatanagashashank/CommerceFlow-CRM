@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <name>Set_Actual_Delivery_Date</name>
+        <label>Set Actual Delivery Date</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.Actual_Delivery_Date__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Calculate_Actual_Delivery_Date</elementReference>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <name>Set_Shipping_Dates</name>
+        <label>Set Shipping Dates</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.Shipping_Date__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Calculate_Shipping_Date</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.Expected_Delivery_Date__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Calculate_Expected_Delivery_Date</elementReference>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <decisions>
+        <name>Check_Shipment_Status</name>
+        <label>Check Shipment Status</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>No Date Updates Required</defaultConnectorLabel>
+        <rules>
+            <name>Shipment_Shipped</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Shipment_Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Shipped</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Set_Shipping_Dates</targetReference>
+            </connector>
+            <label>Shipment Shipped</label>
+        </rules>
+        <rules>
+            <name>Shipment_Delivered</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Shipment_Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Delivered</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Set_Actual_Delivery_Date</targetReference>
+            </connector>
+            <label>Shipment Delivered</label>
+        </rules>
+    </decisions>
+    <description>Automatically populates shipping, expected delivery and actual delivery dates based on shipment status while preserving existing dates.</description>
+    <environments>Default</environments>
+    <formulas>
+        <name>Calculate_Actual_Delivery_Date</name>
+        <dataType>Date</dataType>
+        <expression>IF(
+    ISBLANK({!$Record.Actual_Delivery_Date__c}),
+    TODAY(),
+    {!$Record.Actual_Delivery_Date__c}
+)</expression>
+    </formulas>
+    <formulas>
+        <name>Calculate_Expected_Delivery_Date</name>
+        <dataType>Date</dataType>
+        <expression>IF(
+    ISBLANK({!$Record.Expected_Delivery_Date__c}),
+    {!Calculate_Shipping_Date} + 3,
+    {!$Record.Expected_Delivery_Date__c}
+)</expression>
+    </formulas>
+    <formulas>
+        <name>Calculate_Shipping_Date</name>
+        <dataType>Date</dataType>
+        <expression>IF(
+    ISBLANK({!$Record.Shipping_Date__c}),
+    TODAY(),
+    {!$Record.Shipping_Date__c}
+)</expression>
+    </formulas>
+    <interviewLabel>CommerceFlow Automatic Delivery Date Updates {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>CommerceFlow Automatic Delivery Date Updates</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Check_Shipment_Status</targetReference>
+        </connector>
+        <object>Shipment__c</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordBeforeSave</triggerType>
+    </start>
+    <status>Active</status>
+</Flow>

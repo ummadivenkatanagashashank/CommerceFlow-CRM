@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Prevent_Reserved_Inventory_Changes</fullName>
+    <active>true</active>
+    <description>Prevent inventory identity changes when reserved stock exists</description>
+    <errorConditionFormula>AND(
+    NOT(ISNEW()),
+    PRIORVALUE(Reserved_Quantity__c) &gt; 0,
+    OR(
+        ISCHANGED(Product__c),
+        ISCHANGED(Warehouse__c)
+    )
+)</errorConditionFormula>
+    <errorMessage>Product or Warehouse cannot be changed while inventory has reserved stock.</errorMessage>
+</ValidationRule>

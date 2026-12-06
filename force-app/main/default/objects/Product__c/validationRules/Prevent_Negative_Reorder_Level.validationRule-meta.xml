@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Prevent_Negative_Reorder_Level</fullName>
+    <active>true</active>
+    <errorConditionFormula>Recorder_Level__c &lt; 0</errorConditionFormula>
+    <errorDisplayField>Recorder_Level__c</errorDisplayField>
+    <errorMessage>Reorder level cannot be negative.</errorMessage>
+</ValidationRule>

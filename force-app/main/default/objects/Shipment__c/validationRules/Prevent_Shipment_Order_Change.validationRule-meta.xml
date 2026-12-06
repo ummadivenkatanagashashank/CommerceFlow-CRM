@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Prevent_Shipment_Order_Change</fullName>
+    <active>true</active>
+    <description>Prevent changing the associated Order after Shipment creation</description>
+    <errorConditionFormula>AND(
+    NOT(ISNEW()),
+    ISCHANGED(Order__c)
+)</errorConditionFormula>
+    <errorDisplayField>Order__c</errorDisplayField>
+    <errorMessage>The associated Order cannot be changed after the Shipment has been created.</errorMessage>
+</ValidationRule>

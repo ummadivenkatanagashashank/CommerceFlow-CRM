@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Shipping_Carrier__c</fullName>
+    <label>Shipping Carrier</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Blue Dart</fullName>
+                <default>false</default>
+                <label>Blue Dart</label>
+            </value>
+            <value>
+                <fullName>Delhivery</fullName>
+                <default>false</default>
+                <label>Delhivery</label>
+            </value>
+            <value>
+                <fullName>DTDC</fullName>
+                <default>false</default>
+                <label>DTDC</label>
+            </value>
+            <value>
+                <fullName>India Post</fullName>
+                <default>false</default>
+                <label>India Post</label>
+            </value>
+            <value>
+                <fullName>Other</fullName>
+                <default>false</default>
+                <label>Other</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>
