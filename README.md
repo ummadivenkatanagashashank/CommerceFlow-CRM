@@ -56,3 +56,5 @@ Transform your ideas into custom Lightning apps that extend CRM workflows direct
 - [Salesforce CLI Plugin Development Guide](https://developer.salesforce.com/docs/platform/salesforce-cli-plugin/guide/conceptual-overview.html)
 - [Salesforce VS Code Extensions Documentation](https://developer.salesforce.com/tools/vscode/)
 
+Documentation link: https://docs.google.com/document/d/1u4-X60VoZqRqzLqchCsg0SAtO7Q_3D-wGel6WKy87HQ/edit?usp=sharing
+Demo Video link: https://drive.google.com/file/d/1XUzUzgKo8tf9N4WCbtD4CsTdTNJg-QB7/view?usp=drive_link
